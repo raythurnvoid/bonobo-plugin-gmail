@@ -1,0 +1,46 @@
+# Self-hosted Gmail backend for local development against a self-hosted Bonobo Senate host.
+# Runbook: ./README.md. Start from the plugin repo root:
+#   docker compose -f self-hosted/docker-compose.yml --env-file .env.self-hosted.local up -d
+name: bonobo-gmail-convex
+
+services:
+  backend:
+    # Keep the same image revision as the Bonobo Senate self-hosted backend.
+    image: ghcr.io/convex/convex-backend:3d585751a2de8c9066dc3fc5ac18340c1ef48810
+    stop_grace_period: 10s
+    stop_signal: SIGINT
+    # Bind to 127.0.0.1 only. The browser and the host reach the backend through the tunnel.
+    ports:
+      - "127.0.0.1:3230:3210"
+      - "127.0.0.1:3231:3211"
+    volumes:
+      - data:/convex/data
+    environment:
+      - INSTANCE_NAME=${INSTANCE_NAME:?set INSTANCE_NAME in .env.self-hosted.local}
+      # Required: the backend is public through the tunnel, and the built-in default secret is publicly known.
+      - INSTANCE_SECRET=${INSTANCE_SECRET:?set INSTANCE_SECRET in .env.self-hosted.local}
+      - CONVEX_CLOUD_ORIGIN=https://dev-gmail-api.bonobo-senate.com
+      - CONVEX_SITE_ORIGIN=https://dev-gmail-site.bonobo-senate.com
+      - DISABLE_BEACON=true
+      - RUST_LOG=info
+    healthcheck:
+      test: curl -f http://localhost:3210/version
+      interval: 5s
+      start_period: 10s
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2
+    # The ingress rules are in cloudflared.yml. The token picks the tunnel (bonobo-gmail-dev).
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env.self-hosted.local}
+    volumes:
+      - ./cloudflared.yml:/etc/cloudflared/config.yml:ro
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  data:
+    name: bonobo-gmail-convex-data

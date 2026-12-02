@@ -14,7 +14,7 @@ const SEND_TIMEOUT_MS = 45_000;
  * The agent tools module must never import this file: the agent can write drafts but not send them.
  */
 export async function send_draft(
-	client: Pick<BonoboClient, "getToken" | "refreshToken">,
+	client: Pick<BonoboClient, "apiOrigin" | "getToken" | "refreshToken">,
 	args: { accountId: string; clientDraftId: string; fields: DraftFields },
 ) {
 	await gmail_page_post(client, "/page/drafts/send", args, z.object({ sent: z.boolean() }), SEND_TIMEOUT_MS);

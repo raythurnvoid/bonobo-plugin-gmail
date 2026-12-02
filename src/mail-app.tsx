@@ -134,7 +134,7 @@ function compose_block(account: MailAccount) {
  * `newestEmailAt` maps each account id to the Gmail time of its newest saved email, or 0 before the
  * first one. Backfill saves older mail, so only newer mail makes it grow.
  */
-async function list_accounts(client: Pick<BonoboClient, "getToken" | "refreshToken">, repaired: Set<string>) {
+async function list_accounts(client: Pick<BonoboClient, "apiOrigin" | "getToken" | "refreshToken">, repaired: Set<string>) {
 	const accounts: MailAccount[] = [];
 	const newestEmailAt = new Map<string, number>();
 	let cursor: string | null = null;

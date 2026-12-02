@@ -18,7 +18,9 @@ Use Node 24.16.0 through Vite Plus and pnpm. Run commands with `vp env exec`.
 - `vp env exec pnpm run test:once`
 - `vp env exec pnpm run build`
 
-The dev callback is `https://<deployment>.convex.site/oauth/google/callback`. Use the deployment from the ignored `.env.local`.
+The dev callback is `https://<deployment>.convex.site/oauth/google/callback`. Use the deployment from the ignored `.env.local`. The self-hosted backend (see [self-hosted/README.md](self-hosted/README.md)) uses `https://dev-gmail-site.bonobo-senate.com/oauth/google/callback`, a second redirect URI on the same OAuth client.
+
+The page picks its backend from the Bonobo Senate host it runs in (`client.apiOrigin`). `src/hosts.json` maps each host origin to that host's Gmail backend. A host that is not in the file gets an error and no call, so a page token never reaches another host's backend. `pnpm build:manifest` writes `uiOutboundOrigins` from that file.
 
 ## Environment
 

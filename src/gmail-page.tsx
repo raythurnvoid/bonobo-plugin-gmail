@@ -42,7 +42,7 @@ function time_label(value: number | null) {
 export function GmailPage({
   client,
 }: {
-  client: Pick<BonoboClient, "getToken" | "refreshToken">;
+  client: Pick<BonoboClient, "apiOrigin" | "getToken" | "refreshToken">;
 }) {
   const [status, setStatus] = useState<z.infer<
     typeof gmail_status_response

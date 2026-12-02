@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Syncs bonobo.plugin.json's files[] hashes, package.json, and dist/bonobo.plugin.json.
+// Syncs bonobo.plugin.json's files[] hashes and uiOutboundOrigins, package.json, and dist/bonobo.plugin.json.
 //
 // bonobo.plugin.json at the repository root is the single source of truth. Every
 // files[] entry's sha256/bytes is recomputed from the file on disk (paths are
@@ -130,6 +130,22 @@ for (const file of manifest.files) {
 	manifestText = replaceJsonValue(manifestText, anchorPattern, "sha256", JSON.stringify(sha256), context);
 	manifestText = replaceJsonValue(manifestText, anchorPattern, "bytes", String(fileBytes.byteLength), context);
 }
+
+// Manifest: write uiOutboundOrigins from src/hosts.json. The page talks to the Gmail backend of the
+// host it runs in, and one published version serves every host, so the page may reach each of those
+// backends and nothing else.
+let hosts;
+try {
+	hosts = JSON.parse(readText("src/hosts.json"));
+} catch {
+	fail('Cannot parse "src/hosts.json"');
+}
+const originsJson = [...new Set(Object.values(hosts))].sort().map((origin) => JSON.stringify(origin)).join(", ");
+const originsPattern = /("uiOutboundOrigins"\s*:\s*)\[[^\]]*\]/;
+if (!originsPattern.test(manifestText)) {
+	fail('Cannot find "uiOutboundOrigins" in "bonobo.plugin.json"');
+}
+manifestText = manifestText.replace(originsPattern, `$1[${originsJson}]`);
 writeIfChanged("bonobo.plugin.json", originalManifestText, manifestText);
 
 // package.json: sync the top-level version.

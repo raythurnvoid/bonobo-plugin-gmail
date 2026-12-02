@@ -42,7 +42,7 @@ const draft_text = z.object({
 export type DraftRow = z.infer<typeof draft_row>;
 export type DraftText = z.infer<typeof draft_text>;
 
-type DraftClient = Pick<BonoboClient, "getToken" | "refreshToken">;
+type DraftClient = Pick<BonoboClient, "apiOrigin" | "getToken" | "refreshToken">;
 
 /**
  * A new draft id. The page makes it before the first save, so a create sent twice makes one draft.

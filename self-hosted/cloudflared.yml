@@ -1,0 +1,7 @@
+# Ingress for the Cloudflare tunnel bonobo-gmail-dev. "backend" is the compose service name.
+ingress:
+  - hostname: dev-gmail-api.bonobo-senate.com
+    service: http://backend:3210
+  - hostname: dev-gmail-site.bonobo-senate.com
+    service: http://backend:3211
+  - service: http_status:404

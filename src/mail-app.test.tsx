@@ -54,6 +54,7 @@ describe("MailApp", () => {
 			}),
 		);
 		const client = {
+			apiOrigin: "https://grand-finch-267.convex.site",
 			getToken: async () => "plu_test",
 			refreshToken: async () => "plu_new",
 			fetchJson: async () => ({ status: 404, body: { message: "Not found" } }),
@@ -91,6 +92,7 @@ describe("MailApp", () => {
 			}),
 		);
 		const client = {
+			apiOrigin: "https://grand-finch-267.convex.site",
 			getToken: async () => "plu_test",
 			refreshToken: async () => "plu_new",
 			fetchJson: async () => ({ status: 404, body: { message: "Not found" } }),
@@ -124,6 +126,7 @@ describe("MailApp", () => {
 			}),
 		);
 		const client = {
+			apiOrigin: "https://grand-finch-267.convex.site",
 			getToken: async () => "plu_test",
 			refreshToken: async () => "plu_new",
 			fetchJson: async () => ({ status: 404, body: { message: "Not found" } }),
@@ -161,6 +164,7 @@ describe("MailApp", () => {
 			}),
 		);
 		const client = {
+			apiOrigin: "https://grand-finch-267.convex.site",
 			getToken: async () => "plu_test",
 			refreshToken: async () => "plu_new",
 			fetchJson: async () => ({ status: 404, body: { message: "Not found" } }),
@@ -203,6 +207,7 @@ describe("MailApp", () => {
 			}),
 		);
 		const client = {
+			apiOrigin: "https://grand-finch-267.convex.site",
 			getToken: async () => "plu_test",
 			refreshToken: async () => "plu_new",
 			fetchJson: async (path: string, body: { path: string; order?: string }) => {
@@ -265,6 +270,7 @@ describe("MailApp", () => {
 		);
 		const tools = new Map<string, (input: unknown) => unknown>();
 		const client = {
+			apiOrigin: "https://grand-finch-267.convex.site",
 			getToken: async () => "plu_test",
 			refreshToken: async () => "plu_new",
 			fetchJson: async () => ({ status: 404, body: { message: "Not found" } }),

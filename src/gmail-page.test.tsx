@@ -20,6 +20,7 @@ const binding = {
   actorUserId: "actor",
 };
 const client = {
+  apiOrigin: "https://grand-finch-267.convex.site",
   getToken: vi.fn(async () => "plu_test"),
   refreshToken: vi.fn(async () => "plu_new"),
 };

@@ -29,6 +29,7 @@ function make_page(viewPatch: Partial<MailView> = {}) {
 		}),
 	);
 	const client = {
+		apiOrigin: "https://grand-finch-267.convex.site",
 		getToken: async () => "plu_test",
 		refreshToken: async () => "plu_new",
 		fetchRaw: async () => new Response(EMAIL_FILE),

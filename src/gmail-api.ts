@@ -1,6 +1,7 @@
 import type { BonoboClient } from "bonobo-plugin-sdk/frontend";
 import { z } from "zod";
 import { gmail_BACKFILL_DAYS } from "../shared/gmail-backfill";
+import hosts from "./hosts.json";
 
 const id = z.string().min(1).max(128);
 const time = z.number().finite().nonnegative().nullable();
@@ -90,8 +91,15 @@ export const gmail_failures_response = z.object({
 	cursor: z.string().nullable(),
 });
 
-const backend = import.meta.env.VITE_CONVEX_SITE_URL;
-if (!backend) throw new Error("VITE_CONVEX_SITE_URL is missing");
+/**
+ * The Gmail backend for a Bonobo Senate host, or `null` for a host this plugin does not know.
+ * Each host (the cloud deployment, the self-hosted dev backend) has its own Gmail backend with its
+ * own accounts and secrets, so the page must never send one host's token to another host's backend.
+ */
+export function gmail_backend(apiOrigin: string) {
+	return (hosts as Record<string, string>)[new URL(apiOrigin).origin] ?? null;
+}
+
 const error_body = z.object({ code: z.string() });
 
 export class gmail_ApiError extends Error {
@@ -101,6 +109,7 @@ export class gmail_ApiError extends Error {
 }
 
 const messages: Record<string, string> = {
+	unknown_host: "This page has no Gmail service for this Bonobo Senate host.",
 	press_access_changed: "Bonobo Senate access changed. Reopen the page to resume.",
 	page_write_refused: "You need write access to change this connection.",
 	account_capacity: "This service has reached its connection limit. Ask the operator to check hosting capacity.",
@@ -146,12 +155,15 @@ export function gmail_error_message(error: unknown) {
 }
 
 export async function gmail_page_post<T>(
-	client: Pick<BonoboClient, "getToken" | "refreshToken">,
+	client: Pick<BonoboClient, "apiOrigin" | "getToken" | "refreshToken">,
 	path: string,
 	body: unknown,
 	validator: z.ZodType<T>,
 	timeout = 20_000,
 ) {
+	// A host missing from hosts.json gets no request at all, so its page token stays with that host.
+	const backend = gmail_backend(client.apiOrigin);
+	if (!backend) throw new gmail_ApiError("unknown_host");
 	let token = await client.getToken();
 	for (let attempt = 0; attempt < 2; attempt++) {
 		const response = await fetch(`${backend}${path}`, {

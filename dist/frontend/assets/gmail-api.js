@@ -10,24 +10,28 @@ import {
   t as c,
 } from "./zod.js";
 var l = [7, 30, 90, 365],
-  u = t().min(1).max(128),
-  d = a().finite().nonnegative().nullable(),
-  f = a().int().nonnegative(),
-  p = s({
-    organizationId: u,
-    workspaceId: u,
-    installationId: u,
-    actorUserId: u,
-  }),
+  u = {
+    "https://grand-finch-267.convex.site": `https://kindhearted-mallard-511.convex.site`,
+    "https://dev-site.bonobo-senate.com": `https://dev-gmail-site.bonobo-senate.com`,
+  },
+  d = t().min(1).max(128),
+  f = a().finite().nonnegative().nullable(),
+  p = a().int().nonnegative(),
   m = s({
-    binding: p,
+    organizationId: d,
+    workspaceId: d,
+    installationId: d,
+    actorUserId: d,
+  }),
+  h = s({
+    binding: m,
     clientRequestId: t().regex(/^[0-9a-f]{64}$/),
-    accountId: u.nullable(),
-    attemptId: u.nullable(),
+    accountId: d.nullable(),
+    attemptId: d.nullable(),
     purpose: c([`connect`, `compose`]),
     backfillDays: e(l).nullable(),
   }),
-  h = c([
+  g = c([
     `preparing`,
     `pending`,
     `exchanging`,
@@ -36,30 +40,30 @@ var l = [7, 30, 90, 365],
     `failed`,
     `cancelled`,
   ]),
-  g = s({
-    attemptId: u,
-    status: h,
+  _ = s({
+    attemptId: d,
+    status: g,
     consentUrl: r()
       .refine((e) => new URL(e).origin === `https://accounts.google.com`)
       .optional(),
   }),
-  _ = s({
-    binding: p,
+  v = s({
+    binding: m,
     canWrite: o(),
     cursor: t().nullable(),
     attempt: s({
-      attemptId: u,
-      status: h,
+      attemptId: d,
+      status: g,
       expiresAt: a().finite().positive(),
       clientRequestId: t().regex(/^[0-9a-f]{64}$/),
-      accountId: u.nullable(),
+      accountId: d.nullable(),
       purpose: c([`connect`, `compose`]),
       backfillDays: e(l).nullable(),
     }).nullable(),
     backfillMaxDays: e(l).nullable(),
     accounts: i(
       s({
-        accountId: u,
+        accountId: d,
         emailAddress: n(),
         destinationPath: t().min(1),
         connectionGeneration: a().int().positive(),
@@ -82,42 +86,45 @@ var l = [7, 30, 90, 365],
         isComposer: o(),
         canCompose: o(),
         backfillComplete: o(),
-        messagesSynced: f,
-        messagesSkipped: f,
+        messagesSynced: p,
+        messagesSkipped: p,
         ledgerCounts: s({
-          pending: f,
-          done: f,
-          skipped: f,
-          failed: f,
-          given_up: f,
-          emailAssumed: f,
-          permissionHeld: f,
+          pending: p,
+          done: p,
+          skipped: p,
+          failed: p,
+          given_up: p,
+          emailAssumed: p,
+          permissionHeld: p,
         }),
         attachmentsSkippedReason: c([`plan`, `storage`]).nullable(),
-        nextSyncAt: d,
-        nextPermissionRetryAt: d,
-        lastSyncedAt: d,
-        watchExpiresAt: d,
-        newestEmailAt: d,
+        nextSyncAt: f,
+        nextPermissionRetryAt: f,
+        lastSyncedAt: f,
+        watchExpiresAt: f,
+        newestEmailAt: f,
         backfillAfter: a().int().nonnegative().nullable(),
       }),
     ).max(25),
   }),
-  v = s({
+  y = s({
     items: i(
       s({ gmailMessageId: t().regex(/^[0-9a-f]+$/), reasonCode: t() }),
     ).max(25),
     cursor: t().nullable(),
-  }),
-  y = `https://kindhearted-mallard-511.convex.site`,
-  b = s({ code: t() }),
-  x = class extends Error {
+  });
+function b(e) {
+  return u[new URL(e).origin] ?? null;
+}
+var x = s({ code: t() }),
+  S = class extends Error {
     code;
     constructor(e) {
       (super(e), (this.code = e));
     }
   },
-  S = {
+  C = {
+    unknown_host: `This page has no Gmail service for this Bonobo Senate host.`,
     press_access_changed: `Bonobo Senate access changed. Reopen the page to resume.`,
     page_write_refused: `You need write access to change this connection.`,
     account_capacity: `This service has reached its connection limit. Ask the operator to check hosting capacity.`,
@@ -145,58 +152,60 @@ var l = [7, 30, 90, 365],
     gmail_refused: `Gmail refused the request. Try again, or check the draft in Gmail.`,
     body_too_large: `This draft is too large to save.`,
   };
-function C() {
+function w() {
   return [...crypto.getRandomValues(new Uint8Array(32))]
     .map((e) => e.toString(16).padStart(2, `0`))
     .join(``);
 }
-function w(e) {
-  return e instanceof x
-    ? (S[e.code] ??
+function T(e) {
+  return e instanceof S
+    ? (C[e.code] ??
         `Gmail service is unavailable. Retry or ask the operator to check Convex.`)
     : `Gmail service is unavailable. Retry or ask the operator to check Convex.`;
 }
-async function T(e, t, n, r, i = 2e4) {
-  let a = await e.getToken();
-  for (let o = 0; o < 2; o++) {
-    let s = await fetch(`${y}${t}`, {
+async function E(e, t, n, r, i = 2e4) {
+  let a = b(e.apiOrigin);
+  if (!a) throw new S(`unknown_host`);
+  let o = await e.getToken();
+  for (let s = 0; s < 2; s++) {
+    let c = await fetch(`${a}${t}`, {
       method: `POST`,
       redirect: `error`,
       headers: {
-        Authorization: `Bearer ${a}`,
+        Authorization: `Bearer ${o}`,
         "Content-Type": `application/json`,
       },
       body: JSON.stringify(n),
       signal: AbortSignal.timeout(i),
     });
-    if (s.status === 401 && o === 0) {
-      a = await e.refreshToken();
+    if (c.status === 401 && s === 0) {
+      o = await e.refreshToken();
       continue;
     }
-    let c = await s.json();
-    if (!s.ok) {
-      let e = b.safeParse(c);
-      throw new x(e.success ? e.data.code : `service_unavailable`);
+    let l = await c.json();
+    if (!c.ok) {
+      let e = x.safeParse(l);
+      throw new S(e.success ? e.data.code : `service_unavailable`);
     }
-    let l = r.safeParse(c);
-    if (!l.success) throw new x(`service_unavailable`);
-    return l.data;
+    let u = r.safeParse(l);
+    if (!u.success) throw new S(`service_unavailable`);
+    return u.data;
   }
-  throw new x(`press_access_changed`);
+  throw new S(`press_access_changed`);
 }
-function E(e, t, n) {
+function D(e, t, n) {
   let r = n !== null && n > t ? 42e5 : 12e5;
   return e === null ? `unchecked` : t - e > r ? `delayed` : `recent`;
 }
 export {
-  C as a,
-  g as c,
-  v as i,
-  _ as l,
-  E as n,
-  T as o,
-  w as r,
-  m as s,
-  x as t,
+  w as a,
+  _ as c,
+  y as i,
+  v as l,
+  D as n,
+  E as o,
+  T as r,
+  h as s,
+  S as t,
   l as u,
 };
