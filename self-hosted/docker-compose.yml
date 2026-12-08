@@ -5,6 +5,8 @@ name: bonobo-gmail-convex
 
 services:
   backend:
+    cpus: 1
+    mem_limit: 384m
     # Keep the same image revision as the Bonobo Senate self-hosted backend.
     image: ghcr.io/convex/convex-backend:3d585751a2de8c9066dc3fc5ac18340c1ef48810
     stop_grace_period: 10s
@@ -29,6 +31,8 @@ services:
       start_period: 10s
 
   tunnel:
+    cpus: 1
+    mem_limit: 96m
     image: cloudflare/cloudflared:2026.11.2
     # The ingress rules are in cloudflared.yml. The token picks the tunnel (bonobo-gmail-dev).
     command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
