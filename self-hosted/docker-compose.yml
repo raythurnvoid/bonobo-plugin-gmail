@@ -5,6 +5,7 @@ name: bonobo-gmail-convex
 
 services:
   backend:
+    restart: unless-stopped
     cpus: 1
     mem_limit: 384m
     # Keep the same image revision as the Bonobo Senate self-hosted backend.
