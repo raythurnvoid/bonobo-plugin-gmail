@@ -97,6 +97,11 @@ Push is optional. Without it, sync polls (at most every 15 minutes when idle). A
 
 The next slice of each live account calls `users.watch`. The Gmail page then says that new mail arrives within about a minute.
 
+For a self-hosted backend using the same OAuth client, create a second push subscription on the same
+topic. Give it its own token and point it at the local plugin's public HTTPS route. Pub/Sub then sends
+each notification to both subscriptions. Each backend checks for a connected mailbox before syncing.
+Keep the local token in the plugin's ignored env file and in NordPass. See the [self-hosted setup](self-hosted/README.md).
+
 To change the token: make a new one, set `GMAIL_PUSH_TOKEN`, then edit the subscription's endpoint URL. Pushes sent between the two steps get 403, and Pub/Sub retries them, so nothing is lost.
 
 See Google's [push notifications guide](https://developers.google.com/workspace/gmail/api/guides/push).

@@ -38,7 +38,13 @@ Set with `convex env set --env-file .env.self-hosted.local`. The values live in 
 - `PRESS_GMAIL_SERVICE_SECRET`: the exchange secret of the `gmail` service registration on the self-hosted Bonobo Senate backend. Rotating the registration shows a new secret once; set it here again at once.
 - `GMAIL_PLUGIN_ENCRYPTION_KEY`: its own key, not the cloud one.
 - `GMAIL_OAUTH_CLIENT_ID`, `GMAIL_OAUTH_CLIENT_SECRET`, `GMAIL_MAX_CONNECTED_ACCOUNTS`, `GMAIL_BACKFILL_MAX_DAYS`: the same values as the cloud backend. The OAuth client lists `https://dev-gmail-site.bonobo-senate.com/oauth/google/callback` as a second redirect URI.
-- No `GMAIL_PUSH_TOPIC` or `GMAIL_PUSH_TOKEN`. The cloud topic pushes to the cloud backend, so this backend would get nothing and the cloud backend would get mail events of local accounts. Sync polls instead.
+- `GMAIL_PUSH_TOPIC` is the same topic as the cloud deployment. A second subscription sends wrapped
+  pushes to `https://dev-gmail-site.bonobo-senate.com/google/push?token=<local-token>` through
+  this plugin's existing tunnel. Use exponential backoff and **Never expire**.
+- `GMAIL_PUSH_TOKEN` is unique to this local subscription. Keep it in this plugin's ignored
+  `.env.self-hosted.local` and the Business folder in NordPass under
+  **cloud.google.com - Bonobo Senate local Gmail - push token**. When rotating, set the local
+  backend value and update the second subscription endpoint. A live watch appears on the Gmail page.
 
 After the self-hosted Bonobo Senate data is replaced with a fresh cloud export, its service registrations hold the cloud secret hashes. The re-sync script in the Bonobo Senate repo (`packages/app/convex-self-hosted/`) rotates the registration, sets the new secret here, and empties this backend.
 
